@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Language of Love</title>
+<meta name="claude:search" content="A 3D rose-like flower made of thousands of tiny sentences saying I love you in 117 languages, on a black background. Words rain in and assemble into a stem, bud and bloom. Drag to rotate, zoom in to read, click a sentence to discover its language and collect them all.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4eaf0;--dim:#7d7783;--pink:#ff5fae;--green:#7dffb0;--gold:#ffd98a;--panel:#120f14;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*,*::before,*::after{box-sizing:inherit}
+html,body{height:100%;margin:0;background:radial-gradient(ellipse 70% 60% at 50% 38%,#4a1a3e 0%,#2b1236 38%,#170c28 68%,#0d0818 100%) fixed;color:var(--ink);font:400 14px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:default}canvas.d{cursor:grabbing}
+#stats{position:fixed;left:18px;top:calc(14px + env(safe-area-inset-top,0px));pointer-events:none}
+#stats small{display:block;color:var(--dim);font-size:12px}#stats b{display:block;font:600 34px/1.1 Figtree,sans-serif;margin-bottom:10px}#stats b i{font:400 14px Figtree;color:var(--dim);font-style:normal}
+#open{position:fixed;right:16px;top:calc(14px + env(safe-area-inset-top,0px));background:var(--pink);color:#220513;border:0;border-radius:999px;padding:10px 18px;font:600 14px Figtree,sans-serif;cursor:pointer}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#foot{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:16px;align-items:center;color:var(--dim);font-size:12px;pointer-events:none}
+#foot span.on{color:var(--ink)}#foot em{margin-left:auto;font-style:normal;text-align:right}
+#foot span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--c)}
+#prog{position:fixed;left:0;bottom:0;height:2px;background:var(--pink);width:0}
+#toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;transition:.25s;background:var(--panel);border:1px solid #3a2f3a;border-radius:14px;padding:12px 22px;text-align:center;pointer-events:none;min-width:220px}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.new{border-color:var(--gold)}
+#toast b{display:block;font:600 26px "Cormorant Garamond",Georgia,serif}#toast span{color:var(--gold);font-size:13px}
+#panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:1px solid #2e252e;transform:translateX(100%);transition:transform .3s;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+#panel.on{transform:none}#panel p{margin:0 0 12px;color:var(--dim)}
+#bar{height:6px;background:#2a222a;border-radius:3px;margin-bottom:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid #33293a;background:transparent;color:var(--dim);border-radius:999px;padding:5px 11px;font:400 13px Figtree,sans-serif}
+.chip.f{background:#33270f;border-color:var(--gold);color:var(--gold)}
+#close{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));background:none;border:1px solid #3a2f3a;color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px Figtree,sans-serif;cursor:pointer}
+#intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;opacity:0;animation:intro 5s ease-in-out .3s forwards}
+#intro p{margin:0;max-width:14em;font:600 clamp(32px,6.5vw,68px)/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#ffd6ec;text-shadow:0 0 40px rgba(255,95,174,.45)}
+@keyframes intro{0%{opacity:0;transform:translateY(10px);filter:blur(8px)}25%,75%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-6px);filter:blur(6px)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<canvas id="c" aria-label="A flower built from sentences saying I love you in many languages. Drag to rotate, scroll to zoom, click a sentence to see its language."></canvas>
+<div id="stats"><small>sentences</small><b id="ns">0</b><small>languages found</small><b id="nl">0 <i>/ 0</i></b></div>
+<button id="open">Collection</button><div id="toast" role="status"></div><div id="prog"></div><div id="intro"><p>for my only girl in every language</p></div>
+
+<aside id="panel" aria-label="Collection"><button id="close">Close</button><p id="sum"></p><div id="bar"><i></i></div><div class="chips" id="chips"></div></aside>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const L="English|I love you;Spanish|Te quiero;French|Je t’aime;German|Ich liebe dich;Italian|Ti amo;Portuguese|Eu te amo;Dutch|Ik hou van jou;Swedish|Jag älskar dig;Norwegian|Jeg elsker deg;Danish|Jeg elsker dig;Finnish|Minä rakastan sinua;Icelandic|Ég elska þig;Polish|Kocham cię;Czech|Miluji tě;Slovak|Ľúbim ťa;Hungarian|Szeretlek;Romanian|Te iubesc;Bulgarian|Обичам те;Serbian|Волим те;Croatian|Volim te;Slovenian|Ljubim te;Macedonian|Те сакам;Albanian|Të dua;Greek|Σ’ αγαπώ;Russian|Я тебя люблю;Ukrainian|Я тебе кохаю;Belarusian|Я цябе кахаю;Lithuanian|Aš tave myliu;Latvian|Es tevi mīlu;Estonian|Ma armastan sind;Turkish|Seni seviyorum;Azerbaijani|Mən səni sevirəm;Kazakh|Мен сені сүйемін;Uzbek|Seni yaxshi ko’raman;Georgian|მიყვარხარ;Armenian|Ես քեզ սիրում եմ;Arabic|أحبك;Tunisian Arabic|نحبك;Hebrew|אני אוהב אותך;Persian|دوستت دارم;Kurdish|Ez te hez dikim;Pashto|زه تا سره مینه کوم;Urdu|مجھے تم سے محبت ہے;Hindi|मैं तुमसे प्यार करता हूँ;Bengali|আমি তোমাকে ভালোবাসি;Punjabi|ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ;Gujarati|હું તને પ્રેમ કરું છું;Marathi|मी तुझ्यावर प्रेम करतो;Nepali|म तिमीलाई माया गर्छु;Sinhala|මම ඔබට ආදරෙයි;Tamil|நான் உன்னை காதலிக்கிறேன்;Telugu|నేను నిన్ను ప్రేమిస్తున్నాను;Kannada|ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ;Malayalam|ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു;Thai|ฉันรักเธอ;Lao|ຂ້ອຍຮັກເຈົ້າ;Khmer|ខ្ញុំស្រលាញ់អ្នក;Burmese|ချစ်တယ်;Vietnamese|Anh yêu em;Indonesian|Aku cinta kamu;Malay|Saya cintakan awak;Filipino|Mahal kita;Chinese|我爱你;Cantonese|我愛你;Japanese|愛してる;Korean|사랑해;Mongolian|Би чамд хайртай;Swahili|Nakupenda;Zulu|Ngiyakuthanda;Xhosa|Ndiyakuthanda;Afrikaans|Ek is lief vir jou;Amharic|እወድሃለሁ;Tigrinya|ኣፍቅረካ;Somali|Waan ku jecelahay;Hausa|Ina son ka;Yoruba|Mo nifẹ rẹ;Igbo|A hụrụ m gị n’anya;Shona|Ndinokuda;Malagasy|Tiako ianao;Kinyarwanda|Ndagukunda;Lingala|Nalingi yo;Wolof|Dama la bëgg;Maltese|Inħobbok;Irish|Tá grá agam duit;Scottish Gaelic|Tha gaol agam ort;Welsh|Rwy’n dy garu di;Breton|Da garout a ran;Basque|Maite zaitut;Catalan|T’estimo;Galician|Quérote;Occitan|T’aimi;Corsican|Ti tengu caru;Sicilian|Ti vogghiu beni;Luxembourgish|Ech hunn dech gär;Frisian|Ik hâld fan dy;Latin|Te amo;Esperanto|Mi amas vin;Haitian Creole|Mwen renmen w;Hawaiian|Aloha au iā ʻoe;Maori|Aroha ana ahau ki a koe;Samoan|Ou te alofa ia te oe;Tongan|Ofa atu;Fijian|Au domoni iko;Quechua|Munayki;Guarani|Rohayhu;Nahuatl|Nimitztlazohtla;Yiddish|איך האב דיך ליב;Sundanese|Abdi bogoh ka anjeun;Javanese|Aku tresna sampeyan;Cebuano|Gihigugma tika;Uyghur|مەن سېنى ياخشى كۆرىمەن;Tajik|Ман туро дӯст медорам;Turkmen|Men seni söýýärin;Kyrgyz|Мен сени сүйөм".split(";").map(s=>{const[n,p]=s.split("|");return{n,p}});
+const N=L.length,V=(x,y,z)=>new THREE.Vector3(x,y,z);
+let found=new Set();try{found=new Set(JSON.parse(localStorage.getItem("love-found")||"[]"))}catch(e){}
+Promise.race([document.fonts.load('600 44px "Cormorant Garamond"'),new Promise(r=>setTimeout(r,1500))]).then(init);
+function init(){
+const CW=512,CH=64,COLS=4,RA=Math.ceil(N/COLS),ac=document.createElement("canvas");ac.width=CW*COLS;ac.height=CH*RA;
+const ax=ac.getContext("2d");ax.font='600 44px "Cormorant Garamond",Georgia,serif';ax.fillStyle="#fff";ax.textBaseline="middle";
+const info=L.map((o,i)=>{const tw=Math.min(CW-12,ax.measureText(o.p).width)+12;ax.fillText(o.p,(i%COLS)*CW+6,Math.floor(i/COLS)*CH+CH/2+2,CW-12);
+ return{asp:tw/CH,uv:[(i%COLS)*CW/ac.width,1-(Math.floor(i/COLS)+1)*CH/ac.height,tw/ac.width,CH/ac.height]}});
+const tex=new THREE.CanvasTexture(ac);tex.anisotropy=4;
+// ---- instances
+const A={T:[],S:[],R:[],U:[],Z:[],UV:[],C:[],D:[],G:[]},LD=V(.4,.8,.5).normalize(),col=new THREE.Color();
+function surface(fn,rowH,wFn,colFn,delFn){
+ const qh=rowH*1.25;let s=.012;
+ while(s<.985){
+  const e=.003,sp=fn(s+e,0).distanceTo(fn(s-e,0))/(2*e),ds=rowH/sp,sm=s+ds/2;
+  if(sm>.99)break;const rw=wFn(sm)*.97;let acc=0;
+  if(rw>qh*1.6)for(;;){let pk=-1,pw=0;
+   for(let k=0;k<10;k++){const i=(Math.random()*N)|0,w=qh*info[i].asp;if(acc+w<=rw){pk=i;pw=w;break}}
+   if(pk<0)break;
+   const tc=(acc+pw/2)/rw*2-1,c=fn(sm,tc),r=fn(sm,tc+.04).sub(fn(sm,tc-.04)).normalize(),u=fn(sm+.004,tc).sub(fn(sm-.004,tc)).normalize();
+   u.sub(r.clone().multiplyScalar(u.dot(r))).normalize();
+   const n=new THREE.Vector3().crossVectors(r,u);colFn(sm,Math.abs(n.dot(LD)));
+   A.T.push(c.x,c.y,c.z);A.S.push((Math.random()-.5)*9,Math.random()*7-3.5,(Math.random()-.7)*6);
+   A.R.push(r.x,r.y,r.z);A.U.push(u.x,u.y,u.z);A.Z.push(pw,qh);A.UV.push(...info[pk].uv);
+   A.C.push(col.r,col.g,col.b);A.D.push(delFn(sm));A.G.push(pk);acc+=pw*1.03}
+  s+=ds}}
+const M=46,rnd=Math.random;
+for(let j=0;j<M;j++){const f=j/(M-1),az=j*2.39996,t0=.45+.95*Math.pow(f,1.1);let c=-.5+1.5*Math.pow(f,.9);if(Math.abs(c)<.1)c=c<0?-.1:.1;
+ const Lp=.55+.75*f,Wp=.26+.5*f,r0=.03+.05*f,y0=-.32*f,ph=j*1.7,sh=s=>Math.sqrt(Math.sin(Math.PI*Math.pow(.1+.8*s,.8)));
+ const fn=(s,t)=>{const a=t0+c*s,w=Wp*sh(s),k=.55*t*t*w-.06*f*Math.sin(t*5+ph+s*4)*t*t,R=r0+Lp*(Math.cos(t0)-Math.cos(a))/c-Math.cos(a)*k,Y=y0+Lp*(Math.sin(a)-Math.sin(t0))/c+Math.sin(a)*k,z=t*w;
+  return V(R*Math.cos(az)+z*Math.sin(az),Y,-R*Math.sin(az)+z*Math.cos(az))};
+ surface(fn,.021,s=>2*Wp*sh(s),(s,sd)=>{col.setHSL((330+14*f+8*s)/360,.88-.15*f,Math.min(.8,.46+.2*f+.1*s-.1*(1-s)*(1-f)+(rnd()-.5)*.08));col.multiplyScalar(.6+.5*sd)},s=>.15+.45*f+rnd()*.08)}
+surface((s,t)=>{const a=t*Math.PI,r=.05;return V(r*Math.cos(a),-2.4+s*2.45,r*Math.sin(a))},.021,s=>.31,()=>{col.setHSL(.39,.8,.5+rnd()*.15)},s=>.02+.2*s);
+[[.5,-1.6],[3.7,-1.15]].forEach(([az,y0])=>{const W=s=>.17*Math.pow(Math.sin(Math.PI*(.05+.9*s)),.7);
+ surface((s,t)=>{const x=.05+s*1,y=y0+.6*s-.55*s*s,z=t*W(s),yy=y+t*t*W(s)*.3;return V(x*Math.cos(az)+z*Math.sin(az),yy,-x*Math.sin(az)+z*Math.cos(az))},.02,s=>2*W(s),()=>{col.setHSL(.38,.75,.45+rnd()*.15)},s=>.35+.12*s)});
+const TOT=A.G.length,mk=(a,n)=>new THREE.InstancedBufferAttribute(new Float32Array(a),n);
+const pl=new THREE.PlaneBufferGeometry(1,1),geo=new THREE.InstancedBufferGeometry();geo.index=pl.index;geo.setAttribute("position",pl.attributes.position);
+const at={aT:mk(A.T,3),aS:mk(A.S,3),aR:mk(A.R,3),aU:mk(A.U,3),aZ:mk(A.Z,2),aUV:mk(A.UV,4),aC:mk(A.C,3),aD:mk(A.D,1)};
+for(const k in at)geo.setAttribute(k,at[k]);geo.instanceCount=TOT;
+const mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{uP:{value:0},uTex:{value:tex}},
+vertexShader:`attribute vec3 aT,aS,aR,aU,aC;attribute vec2 aZ;attribute vec4 aUV;attribute float aD;uniform float uP;varying vec3 vC;varying vec2 vL;varying vec4 vUV;varying float vE;
+void main(){float e=smoothstep(0.,1.,clamp((uP-aD)/.35,0.,1.));vE=e;vec3 c=mix(aS,aT,e);vec3 p=c+aR*position.x*aZ.x+aU*position.y*aZ.y;vL=position.xy+.5;vC=aC;vUV=aUV;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+fragmentShader:`uniform sampler2D uTex;varying vec3 vC;varying vec2 vL;varying vec4 vUV;varying float vE;
+void main(){float x=gl_FrontFacing?vL.x:1.-vL.x;float a=texture2D(uTex,vUV.xy+vUV.zw*vec2(x,vL.y)).a;if(a<.14||vE<.002)discard;gl_FragColor=vec4(vC*(.5+.5*vE),1.);}`});
+const cv=document.getElementById("c"),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setClearColor(0x000000,0);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.02,40),fl=new THREE.Group(),mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;fl.add(mesh);sc.add(fl);
+function size(){rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",size);size();
+let yaw=.4,pitch=.18,D=Math.min(7,5+Math.max(0,1.1-innerWidth/innerHeight)*2.5),vy=.0025,auto=true,drag=null,pts=new Map(),pd=0,t0=performance.now()+5400,moved=0;
+const DUR=11500;
+function recolor(i){for(let k=0;k<TOT;k++)if(A.G[k]===i)at.aC.setXYZ(k,1,.85,.45);at.aC.needsUpdate=true}
+found.forEach(recolor);
+// ---- ui
+const $=id=>document.getElementById(id),toast=$("toast");let tt;
+function say(n,s,neu){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><span></span>";toast.firstChild.textContent=n;toast.lastChild.textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
+const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,L[i].p,false);$("chips").appendChild(b);return[i,b]});
+function refresh(){els.forEach(([i,b])=>{const f=found.has(i);b.className="chip"+(f?" f":"");b.textContent=f?L[i].n:"? "+L[i].n});
+ $("nl").innerHTML=found.size+" <i>/ "+N+"</i>";$("open").textContent="Collection "+found.size+"/"+N;
+ $("sum").textContent=found.size+" of "+N+" languages found. Greyed names are still hidden in the flower.";$("bar").firstChild.style.width=found.size/N*100+"%"}
+refresh();$("open").onclick=()=>$("panel").classList.add("on");$("close").onclick=()=>$("panel").classList.remove("on");
+function pick(x,y){
+ if(mat.uniforms.uP.value<1.05)return;
+ fl.updateMatrixWorld();const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
+ const inv=new THREE.Matrix4().copy(fl.matrixWorld).invert(),o=rc.ray.origin.clone().applyMatrix4(inv),d=rc.ray.direction.clone().transformDirection(inv);
+ let best=-1,bt=1e9;const T=at.aT.array,R=at.aR.array,U=at.aU.array,Z=at.aZ.array;
+ for(let k=0;k<TOT;k++){const n=k*3,rx=R[n],ry=R[n+1],rz=R[n+2],ux=U[n],uy=U[n+1],uz=U[n+2];
+  const nx=ry*uz-rz*uy,ny=rz*ux-rx*uz,nz=rx*uy-ry*ux,dn=d.x*nx+d.y*ny+d.z*nz;if(Math.abs(dn)<1e-6)continue;
+  const t=((T[n]-o.x)*nx+(T[n+1]-o.y)*ny+(T[n+2]-o.z)*nz)/dn;if(t<=0||t>=bt)continue;
+  const hx=o.x+d.x*t-T[n],hy=o.y+d.y*t-T[n+1],hz=o.z+d.z*t-T[n+2];
+  if(Math.abs(hx*rx+hy*ry+hz*rz)<Z[k*2]*.55&&Math.abs(hx*ux+hy*uy+hz*uz)<Z[k*2+1]*.55){bt=t;best=k}}
+ if(best<0)return;const i=A.G[best],neu=!found.has(i);found.add(i);recolor(i);
+ try{localStorage.setItem("love-found",JSON.stringify([...found]))}catch(e){}
+ say(L[i].n,found.size===N&&neu?"You found every language.":neu?"New language found · "+found.size+" of "+N:"Already in your collection",neu);refresh()}
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={sx:e.clientX,sy:e.clientY};moved=0;auto=false;if(pts.size==2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;
+ if(pts.size==2){pts.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);D=Math.max(.5,Math.min(8,D*pd/n));pd=n;moved=99;return}
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];yaw+=dx*.007;pitch=Math.max(-.9,Math.min(1.1,pitch+dy*.006));vy=dx*.007;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)cv.classList.add("d");pts.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);cv.classList.remove("d");if(drag&&moved<6)pick(e.clientX,e.clientY);if(!pts.size)drag=null});
+cv.addEventListener("wheel",e=>{e.preventDefault();D=Math.max(.5,Math.min(8,D*(e.deltaY<0?.92:1.08)))},{passive:false});
+function loop(now){
+ const p=Math.max(0,Math.min(1.1,(now-t0)/DUR*1.1));mat.uniforms.uP.value=p;
+ if(!pts.size){yaw+=vy;if(!auto)vy*=.95}if(auto)vy=.0025;
+ fl.rotation.set(pitch,yaw,0,"YXZ");
+ const k=Math.min(1,Math.max(0,(D-1)/4)),ty=-.45+.85*(1-k);cam.position.set(0,ty+.15*k,D);cam.lookAt(0,ty,0);
+ $("ns").textContent=Math.round(TOT*Math.pow(Math.min(1,p/1.05),1.2)).toLocaleString("en-US");
+ 
+ $("prog").style.width=Math.max(0,Math.min(100,(now-t0)/DUR*100))+"%";
+ rd.render(sc,cam);requestAnimationFrame(loop)}
+requestAnimationFrame(loop)}
+</script></body></html>
