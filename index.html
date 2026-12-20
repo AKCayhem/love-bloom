@@ -28,12 +28,35 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;opacity:0;animation:intro 5s ease-in-out .3s forwards}
 #intro p{margin:0;max-width:14em;font:600 clamp(32px,6.5vw,68px)/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;color:#ffd6ec;text-shadow:0 0 40px rgba(255,95,174,.45)}
 @keyframes intro{0%{opacity:0;transform:translateY(10px);filter:blur(8px)}25%,75%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(-6px);filter:blur(6px)}}
+#fin{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(10,5,18,.72);backdrop-filter:blur(6px);z-index:20}
+#fin[hidden]{display:none}#fin.on{animation:finin .7s both}
+@keyframes finin{from{opacity:0}to{opacity:1}}
+#fin .card{position:relative;overflow:hidden;max-width:420px;text-align:center;background:linear-gradient(160deg,#2c1333,#1a0e2a);border:1px solid var(--pink);border-radius:22px;padding:34px 28px 26px;box-shadow:0 0 60px rgba(255,95,174,.35)}
+#fin .card>*:not(.pt){position:relative;z-index:1}
+#fin h2{margin:0 0 12px;font:600 36px/1.1 "Cormorant Garamond",Georgia,serif;color:#ffd6ec}
+#fin p{margin:0 0 14px;font-size:16px;line-height:1.55}#fin p.ps{font-size:14px;color:var(--dim);margin-bottom:22px}
+#fin button{background:var(--pink);color:#220513;border:0;border-radius:999px;padding:11px 22px;font:600 15px Figtree,sans-serif;cursor:pointer}
+#fin .pt{position:absolute;top:-30px;font-size:18px;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(560px) rotate(360deg)}}
+#fin.on .card{animation:pop 1s cubic-bezier(.2,1.35,.4,1) .1s both}
+@keyframes pop{from{opacity:0;transform:scale(.55) translateY(40px)}to{opacity:1;transform:none}}
+#fin.on h2{animation:rise .8s .6s both,glow 2.6s 1.6s ease-in-out infinite}
+#fin.on p:nth-of-type(1){animation:rise .8s 1.2s both}
+#fin.on p:nth-of-type(2){animation:rise .8s 2s both,beat 1.7s 3.2s ease-in-out infinite}
+#fin.on p:nth-of-type(3){animation:rise .8s 2.9s both}
+#fin.on button{animation:rise .8s 3.5s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes glow{50%{text-shadow:0 0 22px rgba(255,95,174,.85)}}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.07)}30%{transform:scale(1)}45%{transform:scale(1.05)}}
+#fin .bu{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;pointer-events:none;z-index:3;animation:burst 1.9s cubic-bezier(.1,.7,.3,1) both}
+@keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(1.2)}}
+@media (prefers-reduced-motion:reduce){#fin *{animation:none!important}#fin .pt{top:12px}}
 #bg{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas><canvas id="c" aria-label="A flower built from sentences saying I love you in many languages. Drag to rotate, scroll to zoom, click a sentence to see its language."></canvas>
 <div id="stats"><small>sentences</small><b id="ns">0</b><small>languages found</small><b id="nl">0 <i>/ 0</i></b></div>
-<button id="open">Collection</button><div id="toast" role="status"></div><div id="prog"></div><div id="intro"><p>for my only girl in every language</p></div>
+<button id="open">Collection</button><div id="toast" role="status"></div><div id="fin" role="dialog" aria-modal="true" aria-labelledby="fint" hidden><div class="card"><span class="pt" style="left:8%;animation-duration:6s">🌸</span><span class="pt" style="left:24%;animation-duration:8s;animation-delay:1.5s">💗</span><span class="pt" style="left:42%;animation-duration:7s;animation-delay:.6s">🌸</span><span class="pt" style="left:60%;animation-duration:9s;animation-delay:2.4s">💗</span><span class="pt" style="left:76%;animation-duration:6.5s;animation-delay:1s">🌸</span><span class="pt" style="left:90%;animation-duration:8.5s;animation-delay:3s">💗</span><h2 id="fint">You found them all! 🌸</h2><p>All 114 languages, and every single one says the same thing. No matter how it sounds or how it’s written, it’s always meant for you.</p><p>I love you, my only girl, in every language.</p><p class="ps">P.S. There are no more languages left to find, but I’ll never run out of ways to say it. 💗</p><button type="button">Back to our flower 🌸</button></div></div><div id="prog"></div><div id="intro"><p>for my only girl in every language</p></div>
 
 <aside id="panel" aria-label="Collection"><button id="close">Close</button><p id="sum"></p><div id="bar"><i></i></div><div class="chips" id="chips"></div></aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -92,8 +115,11 @@ function recolor(i){for(let k=0;k<TOT;k++)if(A.G[k]===i)at.aC.setXYZ(k,.78,.71,1
 found.forEach(recolor);
 // ---- ui
 const $=id=>document.getElementById(id),toast=$("toast");let tt;
-function say(n,s,neu,p){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><em></em><span></span>";toast.firstChild.textContent=n;toast.children[1].textContent=p||"";toast.lastChild.textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
-const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,"In your collection",false,L[i].p);$("chips").appendChild(b);return[i,b]});
+function finale(){const f=$("fin");f.hidden=false;f.classList.remove("on");void f.offsetWidth;f.classList.add("on");f.querySelector("button").focus({preventScroll:true});
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<42;k++){const e=document.createElement("span"),a=Math.random()*6.283,r=140+Math.random()*Math.min(innerWidth,innerHeight)*.45;e.className="bu";e.textContent=["🌸","💗","✨","🌷"][k%4];e.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--rt:${(Math.random()-.5)*540}deg;animation-delay:${.35+Math.random()*.35}s;font-size:${14+Math.random()*16}px`;f.appendChild(e);setTimeout(()=>e.remove(),2700)}}
+$("fin").querySelector("button").onclick=()=>{$("fin").hidden=true};
+function say(n,s,neu,p){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><em></em><span></span>";toast.children[0].textContent=n;toast.children[1].textContent=p||"";toast.children[2].textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
+const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,"In your collection",false,L[i].p,i);$("chips").appendChild(b);return[i,b]});
 function refresh(){els.forEach(([i,b])=>{const f=found.has(i);b.className="chip"+(f?" f":"");b.textContent=f?L[i].n:"? "+L[i].n});
  $("nl").innerHTML=found.size+" <i>/ "+N+"</i>";$("open").textContent="Collection "+found.size+"/"+N;
  $("sum").textContent=found.size+" of "+N+" languages found. Greyed names are still hidden in the flower.";$("bar").firstChild.style.width=found.size/N*100+"%"}
@@ -110,7 +136,7 @@ function pick(x,y){
   if(Math.abs(hx*rx+hy*ry+hz*rz)<Z[k*2]*.55&&Math.abs(hx*ux+hy*uy+hz*uz)<Z[k*2+1]*.55){bt=t;best=k}}
  if(best<0)return;const i=A.G[best],neu=!found.has(i);found.add(i);recolor(i);
  try{localStorage.setItem("love-found",JSON.stringify([...found]))}catch(e){}
- say(L[i].n,found.size===N&&neu?"You found every language.":neu?"New language found · "+found.size+" of "+N:"Already in your collection",neu,L[i].p);refresh()}
+ say(L[i].n,found.size===N&&neu?"You found every language.":neu?"New language found · "+found.size+" of "+N:"Already in your collection",neu,L[i].p,i);refresh();if(found.size===N&&neu)setTimeout(finale,2200)}
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={sx:e.clientX,sy:e.clientY};moved=0;auto=false;if(pts.size==2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 cv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;
  if(pts.size==2){pts.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);D=Math.max(.5,Math.min(8,D*pd/n));pd=n;moved=99;return}
