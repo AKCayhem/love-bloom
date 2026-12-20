@@ -18,7 +18,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #prog{position:fixed;left:0;bottom:0;height:2px;background:var(--pink);width:0}
 #toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;transition:.25s;background:var(--panel);border:1px solid #3a2f3a;border-radius:14px;padding:12px 22px;text-align:center;pointer-events:none;min-width:220px}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast.new{border-color:var(--gold)}
-#toast b{display:block;font:600 26px "Cormorant Garamond",Georgia,serif}#toast span{color:var(--gold);font-size:13px}
+#toast b{display:block;font:600 26px "Cormorant Garamond",Georgia,serif}#toast span{color:var(--gold);font-size:13px}#toast em{display:block;font:italic 600 22px "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:2px 0 6px}#toast em:empty{display:none}#toast{max-width:min(90vw,440px)}
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:1px solid #2e252e;transform:translateX(100%);transition:transform .3s;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 #panel.on{transform:none}#panel p{margin:0 0 12px;color:var(--dim)}
 #bar{height:6px;background:#2a222a;border-radius:3px;margin-bottom:14px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
@@ -92,8 +92,8 @@ function recolor(i){for(let k=0;k<TOT;k++)if(A.G[k]===i)at.aC.setXYZ(k,.78,.71,1
 found.forEach(recolor);
 // ---- ui
 const $=id=>document.getElementById(id),toast=$("toast");let tt;
-function say(n,s,neu){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><span></span>";toast.firstChild.textContent=n;toast.lastChild.textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
-const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,L[i].p,false);$("chips").appendChild(b);return[i,b]});
+function say(n,s,neu,p){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><em></em><span></span>";toast.firstChild.textContent=n;toast.children[1].textContent=p||"";toast.lastChild.textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
+const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,"In your collection",false,L[i].p);$("chips").appendChild(b);return[i,b]});
 function refresh(){els.forEach(([i,b])=>{const f=found.has(i);b.className="chip"+(f?" f":"");b.textContent=f?L[i].n:"? "+L[i].n});
  $("nl").innerHTML=found.size+" <i>/ "+N+"</i>";$("open").textContent="Collection "+found.size+"/"+N;
  $("sum").textContent=found.size+" of "+N+" languages found. Greyed names are still hidden in the flower.";$("bar").firstChild.style.width=found.size/N*100+"%"}
@@ -110,7 +110,7 @@ function pick(x,y){
   if(Math.abs(hx*rx+hy*ry+hz*rz)<Z[k*2]*.55&&Math.abs(hx*ux+hy*uy+hz*uz)<Z[k*2+1]*.55){bt=t;best=k}}
  if(best<0)return;const i=A.G[best],neu=!found.has(i);found.add(i);recolor(i);
  try{localStorage.setItem("love-found",JSON.stringify([...found]))}catch(e){}
- say(L[i].n,found.size===N&&neu?"You found every language.":neu?"New language found · "+found.size+" of "+N:"Already in your collection",neu);refresh()}
+ say(L[i].n,found.size===N&&neu?"You found every language.":neu?"New language found · "+found.size+" of "+N:"Already in your collection",neu,L[i].p);refresh()}
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={sx:e.clientX,sy:e.clientY};moved=0;auto=false;if(pts.size==2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 cv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;
  if(pts.size==2){pts.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);D=Math.max(.5,Math.min(8,D*pd/n));pd=n;moved=99;return}
