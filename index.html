@@ -16,7 +16,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #foot span.on{color:var(--ink)}#foot em{margin-left:auto;font-style:normal;text-align:right}
 #foot span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--c)}
 #prog{position:fixed;left:0;bottom:0;height:2px;background:var(--pink);width:0}
-#toast{position:fixed;left:50%;bottom:calc(56px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;transition:.25s;background:var(--panel);border:1px solid #3a2f3a;border-radius:14px;padding:12px 22px;text-align:center;pointer-events:none;min-width:220px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;transition:.25s;background:var(--panel);border:1px solid #3a2f3a;border-radius:14px;padding:12px 22px;text-align:center;pointer-events:none;min-width:220px}
 #toast.on{opacity:1;transform:translate(-50%,0)}#toast.new{border-color:var(--gold)}
 #toast b{display:block;font:600 26px "Cormorant Garamond",Georgia,serif}#toast span{color:var(--gold);font-size:13px}#toast em{display:block;font:italic 600 22px "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:2px 0 6px}#toast em:empty{display:none}#toast{max-width:min(90vw,440px)}
 #panel{position:fixed;top:0;right:0;bottom:0;width:min(360px,100%);background:var(--panel);border-left:1px solid #2e252e;transform:translateX(100%);transition:transform .3s;padding:calc(64px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
@@ -51,12 +51,15 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #fin .bu{position:absolute;left:50%;top:50%;margin:-10px 0 0 -10px;pointer-events:none;z-index:3;animation:burst 1.9s cubic-bezier(.1,.7,.3,1) both}
 @keyframes burst{0%{opacity:0;transform:translate(0,0) scale(.2)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rt)) scale(1.2)}}
 @media (prefers-reduced-motion:reduce){#fin *{animation:none!important}#fin .pt{top:12px}}
+#again{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;background:var(--pink);color:#220513;border:0;border-radius:999px;padding:12px 24px;font:600 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 0 30px rgba(255,95,174,.5);animation:agin .9s both}
+#again[hidden]{display:none}@keyframes agin{from{opacity:0}to{opacity:1}}
+#fin button.alt{background:transparent;border:1px solid var(--pink);color:var(--ink);margin:10px 0 0 6px}
 #bg{pointer-events:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <canvas id="bg" aria-hidden="true"></canvas><canvas id="c" aria-label="A flower built from sentences saying I love you in many languages. Drag to rotate, scroll to zoom, click a sentence to see its language."></canvas>
 <div id="stats"><small>sentences</small><b id="ns">0</b><small>languages found</small><b id="nl">0 <i>/ 0</i></b></div>
-<button id="open">Collection</button><div id="toast" role="status"></div><div id="fin" role="dialog" aria-modal="true" aria-labelledby="fint" hidden><div class="card"><span class="pt" style="left:8%;animation-duration:6s">🌸</span><span class="pt" style="left:24%;animation-duration:8s;animation-delay:1.5s">💗</span><span class="pt" style="left:42%;animation-duration:7s;animation-delay:.6s">🌸</span><span class="pt" style="left:60%;animation-duration:9s;animation-delay:2.4s">💗</span><span class="pt" style="left:76%;animation-duration:6.5s;animation-delay:1s">🌸</span><span class="pt" style="left:90%;animation-duration:8.5s;animation-delay:3s">💗</span><h2 id="fint">You found them all! 🌸</h2><p>All 114 languages, and every single one says the same thing. No matter how it sounds or how it’s written, it’s always meant for you.</p><p>I love you, my only girl, in every language.</p><p class="ps">P.S. There are no more languages left to find, but I’ll never run out of ways to say it. 💗</p><button type="button">Back to our flower 🌸</button></div></div><div id="prog"></div><div id="intro"><p>for my only girl in every language</p></div>
+<button id="open">Collection</button><div id="toast" role="status"></div><button id="again" type="button" hidden>Wanna be loved again? 💗</button><div id="fin" role="dialog" aria-modal="true" aria-labelledby="fint" hidden><div class="card"><span class="pt" style="left:8%;animation-duration:6s">🌸</span><span class="pt" style="left:24%;animation-duration:8s;animation-delay:1.5s">💗</span><span class="pt" style="left:42%;animation-duration:7s;animation-delay:.6s">🌸</span><span class="pt" style="left:60%;animation-duration:9s;animation-delay:2.4s">💗</span><span class="pt" style="left:76%;animation-duration:6.5s;animation-delay:1s">🌸</span><span class="pt" style="left:90%;animation-duration:8.5s;animation-delay:3s">💗</span><h2 id="fint">You found them all! 🌸</h2><p>All 114 languages, and every single one says the same thing. No matter how it sounds or how it’s written, it’s always meant for you.</p><p>I love you, my only girl, in every language.</p><p class="ps">P.S. There are no more languages left to find, but I’ll never run out of ways to say it. 💗</p><button type="button">Back to our flower 🌸</button> <button type="button" class="alt">Wanna be loved again? 💗</button></div></div><div id="prog"></div><div id="intro"><p>for my only girl in every language</p></div>
 
 <aside id="panel" aria-label="Collection"><button id="close">Close</button><p id="sum"></p><div id="bar"><i></i></div><div class="chips" id="chips"></div></aside>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -94,6 +97,7 @@ for(let j=0;j<M;j++){const f=j/(M-1),az=j*2.39996,t0=.45+.95*Math.pow(f,1.1);let
  const fn=(s,t)=>{const a=t0+c*s,w=Wp*sh(s),k=.55*t*t*w-.06*f*Math.sin(t*5+ph+s*4)*t*t,R=r0+Lp*(Math.cos(t0)-Math.cos(a))/c-Math.cos(a)*k,Y=y0+Lp*(Math.sin(a)-Math.sin(t0))/c+Math.sin(a)*k,z=t*w;
   return V(R*Math.cos(az)+z*Math.sin(az),Y,-R*Math.sin(az)+z*Math.cos(az))};
  surface(fn,.021,s=>2*Wp*sh(s),(s,sd)=>{col.setHSL((330+14*f+8*s)/360,.88-.15*f,Math.min(.8,.46+.2*f+.1*s-.1*(1-s)*(1-f)+(rnd()-.5)*.08));col.multiplyScalar(.6+.5*sd)},s=>.15+.45*f+rnd()*.08)}
+const PE=A.G.length;
 surface((s,t)=>{const a=t*Math.PI,r=.05;return V(r*Math.cos(a),-2.4+s*2.45,r*Math.sin(a))},.021,s=>.31,()=>{col.setHSL(.39,.8,.5+rnd()*.15)},s=>.02+.2*s);
 [[.5,-1.6],[3.7,-1.15]].forEach(([az,y0])=>{const W=s=>.17*Math.pow(Math.sin(Math.PI*(.05+.9*s)),.7);
  surface((s,t)=>{const x=.05+s*1,y=y0+.6*s-.55*s*s,z=t*W(s),yy=y+t*t*W(s)*.3;return V(x*Math.cos(az)+z*Math.sin(az),yy,-x*Math.sin(az)+z*Math.cos(az))},.02,s=>2*W(s),()=>{col.setHSL(.38,.75,.45+rnd()*.15)},s=>.35+.12*s)});
@@ -109,19 +113,24 @@ void main(){float x=gl_FrontFacing?vL.x:1.-vL.x;float a=texture2D(uTex,vUV.xy+vU
 const cv=document.getElementById("c"),rd=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rd.setClearColor(0x000000,0);
 const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(42,1,.02,40),fl=new THREE.Group(),mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;fl.add(mesh);sc.add(fl);
 function size(){rd.setPixelRatio(Math.min(devicePixelRatio||1,2));rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener("resize",size);size();
-let yaw=.4,pitch=.18,D=Math.min(7,5+Math.max(0,1.1-innerWidth/innerHeight)*2.5),vy=.0025,auto=true,drag=null,pts=new Map(),pd=0,t0=performance.now()+5400,moved=0;
+let pn=0,yaw=.4,pitch=.18,D=Math.min(7,5+Math.max(0,1.1-innerWidth/innerHeight)*2.5),vy=.0025,auto=true,drag=null,pts=new Map(),pd=0,t0=performance.now()+5400,moved=0;
 const DUR=11500;
-function recolor(i){for(let k=0;k<TOT;k++)if(A.G[k]===i)at.aC.setXYZ(k,.78,.71,1);at.aC.needsUpdate=true}
-found.forEach(recolor);
+function recolor(i){for(let k=0;k<TOT;k++)if(A.G[k]===i){if(k>=PE)at.aC.setXYZ(k,.78,1,.72);else at.aC.setXYZ(k,.78,.71,1)}at.aC.needsUpdate=true}
+const C0=new Float32Array(at.aC.array);found.forEach(recolor);
 // ---- ui
 const $=id=>document.getElementById(id),toast=$("toast");let tt;
 function finale(){const f=$("fin");f.hidden=false;f.classList.remove("on");void f.offsetWidth;f.classList.add("on");f.querySelector("button").focus({preventScroll:true});
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let k=0;k<42;k++){const e=document.createElement("span"),a=Math.random()*6.283,r=140+Math.random()*Math.min(innerWidth,innerHeight)*.45;e.className="bu";e.textContent=["🌸","💗","✨","🌷"][k%4];e.style.cssText=`--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;--rt:${(Math.random()-.5)*540}deg;animation-delay:${.35+Math.random()*.35}s;font-size:${14+Math.random()*16}px`;f.appendChild(e);setTimeout(()=>e.remove(),2700)}}
 $("fin").querySelector("button").onclick=()=>{$("fin").hidden=true};
+function restart(){found.clear();try{localStorage.setItem("love-found","[]")}catch(e){}
+ at.aC.array.set(C0);at.aC.needsUpdate=true;$("fin").hidden=true;$("fin").classList.remove("on");$("panel").classList.remove("on");toast.className="";
+ t0=performance.now()+5400;auto=true;vy=.0025;D=Math.min(7,5+Math.max(0,1.1-innerWidth/innerHeight)*2.5);yaw=.4;pitch=.18;pn=0;
+ const it=$("intro");it.style.animation="none";void it.offsetWidth;it.style.animation="";refresh()}
+$("again").onclick=restart;$("fin").querySelector("button.alt").onclick=restart;
 function say(n,s,neu,p){toast.className="on"+(neu?" new":"");toast.innerHTML="<b></b><em></em><span></span>";toast.children[0].textContent=n;toast.children[1].textContent=p||"";toast.children[2].textContent=s;clearTimeout(tt);tt=setTimeout(()=>toast.className="",2800)}
 const order=L.map((o,i)=>i).sort((a,b)=>L[a].n.localeCompare(L[b].n)),els=order.map(i=>{const b=document.createElement("button");b.className="chip";b.onclick=()=>found.has(i)&&say(L[i].n,"In your collection",false,L[i].p,i);$("chips").appendChild(b);return[i,b]});
 function refresh(){els.forEach(([i,b])=>{const f=found.has(i);b.className="chip"+(f?" f":"");b.textContent=f?L[i].n:"? "+L[i].n});
- $("nl").innerHTML=found.size+" <i>/ "+N+"</i>";$("open").textContent="Collection "+found.size+"/"+N;
+ $("nl").innerHTML=found.size+" <i>/ "+N+"</i>";$("again").hidden=found.size<N;$("open").textContent="Collection "+found.size+"/"+N;
  $("sum").textContent=found.size+" of "+N+" languages found. Greyed names are still hidden in the flower.";$("bar").firstChild.style.width=found.size/N*100+"%"}
 refresh();$("open").onclick=()=>$("panel").classList.add("on");$("close").onclick=()=>$("panel").classList.remove("on");
 function pick(x,y){
@@ -140,14 +149,14 @@ function pick(x,y){
 cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);drag={sx:e.clientX,sy:e.clientY};moved=0;auto=false;if(pts.size==2){const[a,b]=[...pts.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 cv.addEventListener("pointermove",e=>{const p=pts.get(e.pointerId);if(!p)return;
  if(pts.size==2){pts.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);D=Math.max(.5,Math.min(8,D*pd/n));pd=n;moved=99;return}
- const dx=e.clientX-p[0],dy=e.clientY-p[1];yaw+=dx*.007;pitch=Math.max(-.9,Math.min(1.1,pitch+dy*.006));vy=dx*.007;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)cv.classList.add("d");pts.set(e.pointerId,[e.clientX,e.clientY])});
+ const dx=e.clientX-p[0],dy=e.clientY-p[1];yaw+=dx*.007;if(D<3.2)pn=Math.max(-2.7,Math.min(.5,pn+dy*.77*D/innerHeight));else pitch=Math.max(-.9,Math.min(1.1,pitch+dy*.006));vy=dx*.007;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6)cv.classList.add("d");pts.set(e.pointerId,[e.clientX,e.clientY])});
 cv.addEventListener("pointerup",e=>{pts.delete(e.pointerId);cv.classList.remove("d");if(drag&&moved<6)pick(e.clientX,e.clientY);if(!pts.size)drag=null});
-cv.addEventListener("wheel",e=>{e.preventDefault();D=Math.max(.5,Math.min(8,D*(e.deltaY<0?.92:1.08)))},{passive:false});
+cv.addEventListener("wheel",e=>{e.preventDefault();if(e.shiftKey)pn=Math.max(-2.7,Math.min(.5,pn-(e.deltaY||e.deltaX)*.0015*D));else D=Math.max(.5,Math.min(8,D*(e.deltaY<0?.92:1.08)))},{passive:false});
 function loop(now){
  const p=Math.max(0,Math.min(1.1,(now-t0)/DUR*1.1));mat.uniforms.uP.value=p;
  if(!pts.size){yaw+=vy;if(!auto)vy*=.95}if(auto)vy=.0025;
  fl.rotation.set(pitch,yaw,0,"YXZ");
- const k=Math.min(1,Math.max(0,(D-1)/4)),ty=-.45+.85*(1-k);cam.position.set(0,ty+.15*k,D);cam.lookAt(0,ty,0);
+ const k=Math.min(1,Math.max(0,(D-1)/4)),ty=-.45+.85*(1-k)+pn*(1-k);cam.position.set(0,ty+.15*k,D);cam.lookAt(0,ty,0);
  $("ns").textContent=Math.round(TOT*Math.pow(Math.min(1,p/1.05),1.2)).toLocaleString("en-US");
  
  $("prog").style.width=Math.max(0,Math.min(100,(now-t0)/DUR*100))+"%";
