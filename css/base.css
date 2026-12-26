@@ -1,0 +1,74 @@
+/* Base: colour tokens, page reset, canvases and stacking order. */
+
+:root {
+  --ink: #f4eaf0;
+  --dim: #7d7783;
+  --pink: #ff5fae;
+  --green: #7dffb0;
+  --gold: #c8b6ff;
+  --panel: #120f14;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 38%, #4a1a3e 0%, #2b1236 38%, #170c28 68%, #0d0818 100%)
+    fixed;
+  color: var(--ink);
+  font:
+    400 14px/1.4 Figtree,
+    system-ui,
+    sans-serif;
+  overflow: hidden;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: default;
+}
+
+canvas.d {
+  cursor: grabbing;
+}
+
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+#bg {
+  z-index: 0;
+}
+
+canvas#c {
+  z-index: 1;
+}
+
+#bg {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

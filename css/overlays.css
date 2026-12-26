@@ -1,0 +1,367 @@
+/* Overlays: intro text, lock screen and the final message. */
+
+#intro {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  pointer-events: none;
+  opacity: 0;
+  animation: intro 5s ease-in-out 0.3s forwards;
+}
+
+#intro p {
+  margin: 0;
+  max-width: 14em;
+  font:
+    600 clamp(32px, 6.5vw, 68px)/1.15 "Cormorant Garamond",
+    Georgia,
+    serif;
+  letter-spacing: 0.01em;
+  color: #ffd6ec;
+  text-shadow: 0 0 40px rgba(255, 95, 174, 0.45);
+}
+
+@keyframes intro {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(8px);
+  }
+  25%,
+  75% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+    filter: blur(6px);
+  }
+}
+
+#fin {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 5, 18, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 20;
+}
+
+#fin[hidden] {
+  display: none;
+}
+
+#fin.on {
+  animation: finin 0.7s both;
+}
+
+@keyframes finin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#fin .card {
+  position: relative;
+  overflow: hidden;
+  max-width: 420px;
+  text-align: center;
+  background: linear-gradient(160deg, #2c1333, #1a0e2a);
+  border: 1px solid var(--pink);
+  border-radius: 22px;
+  padding: 34px 28px 26px;
+  box-shadow: 0 0 60px rgba(255, 95, 174, 0.35);
+}
+
+#fin .card > *:not(.pt) {
+  position: relative;
+  z-index: 1;
+}
+
+#fin h2 {
+  margin: 0 0 12px;
+  font:
+    600 36px/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #ffd6ec;
+}
+
+#fin p {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+#fin p.ps {
+  font-size: 14px;
+  color: var(--dim);
+  margin-bottom: 22px;
+}
+
+#fin button {
+  background: var(--pink);
+  color: #220513;
+  border: 0;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font:
+    600 15px Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+
+#fin .pt {
+  position: absolute;
+  top: -30px;
+  font-size: 18px;
+  opacity: 0.8;
+  animation: fall linear infinite;
+}
+
+@keyframes fall {
+  to {
+    transform: translateY(560px) rotate(360deg);
+  }
+}
+
+#fin.on .card {
+  animation: pop 1s cubic-bezier(0.2, 1.35, 0.4, 1) 0.1s both;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+#fin.on h2 {
+  animation:
+    rise 0.8s 0.6s both,
+    glow 2.6s 1.6s ease-in-out infinite;
+}
+
+#fin.on p:nth-of-type(1) {
+  animation: rise 0.8s 1.2s both;
+}
+
+#fin.on p:nth-of-type(2) {
+  animation:
+    rise 0.8s 2s both,
+    beat 1.7s 3.2s ease-in-out infinite;
+}
+
+#fin.on p:nth-of-type(3) {
+  animation: rise 0.8s 2.9s both;
+}
+
+#fin.on button {
+  animation: rise 0.8s 3.5s both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes glow {
+  50% {
+    text-shadow: 0 0 22px rgba(255, 95, 174, 0.85);
+  }
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.07);
+  }
+  30% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.05);
+  }
+}
+
+#fin .bu {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: -10px 0 0 -10px;
+  pointer-events: none;
+  z-index: 3;
+  animation: burst 1.9s cubic-bezier(0.1, 0.7, 0.3, 1) both;
+}
+
+@keyframes burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.2);
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rt)) scale(1.2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fin * {
+    animation: none !important;
+  }
+  #fin .pt {
+    top: 12px;
+  }
+}
+
+#fin button.alt {
+  background: transparent;
+  border: 1px solid var(--pink);
+  color: var(--ink);
+  margin: 10px 0 0 6px;
+}
+
+#intro {
+  z-index: 7;
+}
+
+#fin {
+  z-index: 30;
+}
+
+#lock {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(13, 8, 24, 0.93);
+  backdrop-filter: blur(8px);
+  transition: opacity 0.9s;
+}
+
+#lock.ok {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.9s,
+    visibility 0s 0.9s;
+}
+
+#lf {
+  width: min(380px, 100%);
+  text-align: center;
+}
+
+#lf .lh {
+  font-size: 42px;
+  margin-bottom: 6px;
+}
+
+#lf h2 {
+  margin: 0 0 18px;
+  font:
+    600 clamp(26px, 6vw, 36px)/1.15 "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: #ffd6ec;
+}
+
+#la {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid #5a3a58;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--ink);
+  font:
+    400 17px Figtree,
+    sans-serif;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+#la:focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+
+#lf button {
+  background: var(--pink);
+  color: #220513;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font:
+    600 15px Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+
+#lm {
+  min-height: 3em;
+  margin: 16px 0 0;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+#lf.sk {
+  animation: shake 0.5s;
+}
+
+@keyframes shake {
+  20% {
+    transform: translateX(calc(var(--amp, 6px) * -1));
+  }
+  40% {
+    transform: translateX(var(--amp, 6px));
+  }
+  60% {
+    transform: translateX(calc(var(--amp, 6px) * -0.7));
+  }
+  80% {
+    transform: translateX(calc(var(--amp, 6px) * 0.7));
+  }
+}
+
+body.locked #intro {
+  animation: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lf.sk {
+    animation: none;
+  }
+}

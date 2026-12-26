@@ -1,0 +1,288 @@
+/* HUD: counters, buttons, popup toast, collection panel and world map. */
+
+#stats {
+  position: fixed;
+  left: 18px;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  pointer-events: none;
+}
+
+#stats small {
+  display: block;
+  color: var(--dim);
+  font-size: 12px;
+}
+
+#stats b {
+  display: block;
+  font:
+    600 34px/1.1 Figtree,
+    sans-serif;
+  margin-bottom: 10px;
+}
+
+#stats b i {
+  font: 400 14px Figtree;
+  color: var(--dim);
+  font-style: normal;
+}
+
+#open {
+  position: fixed;
+  right: 16px;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  background: var(--pink);
+  color: #220513;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font:
+    600 14px Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+
+#prog {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--pink);
+  width: 0;
+}
+
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px);
+  opacity: 0;
+  transition: 0.25s;
+  background: var(--panel);
+  border: 1px solid #3a2f3a;
+  border-radius: 14px;
+  padding: 12px 22px;
+  text-align: center;
+  pointer-events: none;
+  min-width: 220px;
+}
+
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+#toast.new {
+  border-color: var(--gold);
+}
+
+#toast b {
+  display: block;
+  font:
+    600 26px "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+
+#toast span {
+  color: var(--gold);
+  font-size: 13px;
+}
+
+#toast em {
+  display: block;
+  font:
+    italic 600 22px "Cormorant Garamond",
+    Georgia,
+    serif;
+  color: var(--ink);
+  margin: 2px 0 6px;
+}
+
+#toast em:empty {
+  display: none;
+}
+
+#toast {
+  max-width: min(90vw, 440px);
+}
+
+#panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 100%);
+  background: var(--panel);
+  border-left: 1px solid #2e252e;
+  transform: translateX(100%);
+  transition: transform 0.3s;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+}
+
+#panel.on {
+  transform: none;
+}
+
+#panel p {
+  margin: 0 0 12px;
+  color: var(--dim);
+}
+
+#bar {
+  height: 6px;
+  background: #2a222a;
+  border-radius: 3px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+#bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--gold);
+  transition: width 0.4s;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  border: 1px solid #33293a;
+  background: transparent;
+  color: var(--dim);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font:
+    400 13px Figtree,
+    sans-serif;
+}
+
+.chip.f {
+  background: #272041;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+#close {
+  position: absolute;
+  right: 16px;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  background: none;
+  border: 1px solid #3a2f3a;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 9px 16px;
+  font:
+    600 14px Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+
+#again {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--pink);
+  color: #220513;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 24px;
+  font:
+    600 15px Figtree,
+    sans-serif;
+  cursor: pointer;
+  box-shadow: 0 0 30px rgba(255, 95, 174, 0.5);
+  animation: agin 0.9s both;
+}
+
+#again[hidden] {
+  display: none;
+}
+
+@keyframes agin {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+#snd {
+  position: fixed;
+  right: 16px;
+  top: calc(60px + env(safe-area-inset-top, 0px));
+  background: rgba(10, 5, 18, 0.55);
+  color: var(--ink);
+  border: 1px solid #5a3a58;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font:
+    400 13px Figtree,
+    sans-serif;
+  cursor: pointer;
+}
+
+#snd[aria-pressed="true"] {
+  border-color: var(--pink);
+  color: #ffd6ec;
+}
+
+#map {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 0 14px;
+  background: #0c0714;
+  border-radius: 10px;
+}
+
+#map .land {
+  stroke: #3d2c48;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  fill: none;
+}
+
+#map circle {
+  fill: rgba(255, 255, 255, 0.3);
+}
+
+#map circle.f {
+  fill: var(--gold);
+  stroke: rgba(200, 182, 255, 0.5);
+  stroke-width: 1.8;
+  cursor: pointer;
+}
+
+#stats {
+  z-index: 3;
+}
+
+#open,
+#snd,
+#again {
+  z-index: 6;
+}
+
+#panel {
+  z-index: 20;
+}
+
+#toast {
+  z-index: 25;
+}
+
+@media (min-width: 700px) {
+  body:has(#panel.on) #toast {
+    left: calc(50% - 180px);
+  }
+}
